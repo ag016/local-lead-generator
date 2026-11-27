@@ -1,0 +1,26 @@
+# Base rules
+.env
+.env.*
+!.env.example
+.secrets/
+.DS_Store
+Thumbs.db
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Local data
+data/
+*.db
+*.db-shm
+*.db-wal
+exports/
