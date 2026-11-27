@@ -72,11 +72,48 @@ niche preset ─► search (Maps or web) ─► candidates
 Phone numbers are normalised with `DEFAULT_COUNTRY_CODE`, then turned into a
 `wa.me` link.
 
+## Theme and palette
+
+The app ships in a lilac-and-indigo palette — `#f1eef8` paper, `#1a1338` ink,
+`#5b21b6` accent — but the look is fully editable. Two files hold the theme, and
+they are meant to be changed together:
+
+| File | What it owns |
+| --- | --- |
+| [`.streamlit/config.toml`](.streamlit/config.toml) | Streamlit's own theme: paper and ink, widget backgrounds, border colour, radius, the data-grid header and the body/heading font stacks |
+| [`utils/theme.py`](utils/theme.py) | The CSS Streamlit cannot express: numbered sidebar sections, editorial rules, hard button shadows and the dot grid |
+
+| Token | Default | What it controls |
+| --- | --- | --- |
+| `--paper` | `#f1eef8` | main background and dot grid |
+| `--ink` | `#1a1338` | headings, body text and the sidebar |
+| `--accent` | `#5b21b6` | primary button shadow, focus and highlights |
+| `--rule` | `#ddd6ec` | hairlines, tabs and borders |
+| heading font | Hoefler Text stack | display headings |
+| body font | system sans stack | body text and controls |
+
+Change the colours in both files, or replace the font stacks with any installed
+or self-hosted family. `streamlit run app.py` picks up `config.toml` on restart;
+no build step is involved. Page title and product name live in `app.py`
+(`st.set_page_config` and `st.title`), and the palette never touches the scoring
+or Gemini code.
+
+The masthead and footer are part of the same presentation layer: replace
+`assets/bifro-logo-light.png` for the wordmark, and edit the copy and links in
+`render_header()` / `render_footer()` in `utils/theme.py`. The footer links to
+bifro.ca and the GitHub repository, so update both if you fork.
+
+Everything visual — palette, typography, spacing, radii and shadows — is
+customizable; every colour, typeface and radius is a token or a one-line CSS
+rule, and nothing about the design is locked.
+
 ## Using it responsibly
 
 This is a prospecting tool, and prospecting has rules.
 
 - The search provider's terms govern the results. Read them.
+- Serper and Gemini usage is also governed by their own terms and data policies.
+  Do not send personal or confidential material you are not allowed to process.
 - Cold outreach is regulated: CASL in Canada, GDPR/PECR in the EU and UK, TCPA
   in the US, and equivalents elsewhere. Identify yourself, say why you are
   writing, and offer a real opt-out.

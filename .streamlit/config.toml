@@ -1,0 +1,30 @@
+[theme]
+base = "light"
+primaryColor = "#1a1338"
+backgroundColor = "#f1eef8"
+secondaryBackgroundColor = "#e7e2f3"
+textColor = "#1a1338"
+linkColor = "#5b21b6"
+font = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+headingFont = "Hoefler Text, Baskerville, Georgia, 'Times New Roman', serif"
+codeFont = "ui-monospace, SFMono-Regular, Menlo, monospace"
+baseFontSize = 16
+baseRadius = "0rem"
+borderColor = "#ddd6ec"
+showWidgetBorder = true
+showSidebarBorder = false
+dataframeBorderColor = "#ddd6ec"
+dataframeHeaderBackgroundColor = "#1a1338"
+dataframeHeaderTextColor = "#f1eef8"
+
+[client]
+# Hide the developer deploy chrome; keep the menu and the sidebar toggle.
+toolbarMode = "minimal"
+
+[theme.sidebar]
+backgroundColor = "#1a1338"
+secondaryBackgroundColor = "#241b48"
+textColor = "#f2effa"
+primaryColor = "#c4b5fd"
+linkColor = "#d6c8ff"
+headingFont = "Hoefler Text, Baskerville, Georgia, 'Times New Roman', serif"

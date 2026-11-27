@@ -51,6 +51,9 @@ ruff check --fix .       # apply safe fixes
 | `utils/phone.py` | Phone normalisation for `wa.me` links. |
 | `utils/outreach.py` | Message template and link building. |
 | `utils/sheets.py` | Apps Script bridge. |
+| `utils/theme.py` | Presentation-only Streamlit CSS, masthead and footer; palette and type tokens. |
+| `.streamlit/config.toml` | Streamlit theme: surfaces, borders, radius, fonts, data grid. |
+| `assets/bifro-logo-light.png` | Masthead wordmark. Replace it (or remove it) to rebrand. |
 | `scripts/apps_script.gs` | The Google-side web app. |
 | `tests/` | Behavioural tests. No network. |
 
@@ -73,7 +76,9 @@ See `.env.example`. Nothing is required for the app to start; features degrade.
    session-only sidebar override. Do not add defaults, bypass codes, or fallback
    keys.
 2. **The app must work without Gemini.** Any new AI feature needs a deterministic
-   path or a clear disabled state.
+   path or a clear disabled state. The three Gemini integrations are protected by
+   `tests/test_ai.py` and the AI check in `../scripts/audit.sh`; never delete a
+   model call or its fallback just to make a check pass.
 3. **No network calls in tests.** Parsing functions take strings, not URLs, for
    exactly this reason. Keep that split.
 4. **Normalise phone numbers through `utils/phone.py`.** `wa.me` links break on
@@ -86,6 +91,29 @@ See `.env.example`. Nothing is required for the app to start; features degrade.
    scraping of private data.
 8. **Keep the compliance language.** `README.md` and `docs/SETUP.md` explain the
    legal constraints; do not quietly remove that section.
+
+## Design tokens
+
+The Streamlit shell is themed in two presentation-only files:
+
+- `.streamlit/config.toml` — Streamlit's native theme: paper and ink, widget
+  surfaces, border colour, radius, data-grid header and the font stacks. Read at
+  startup.
+- `utils/theme.py` — the CSS Streamlit cannot express: numbered sidebar sections,
+  editorial rules, hard shadows and the dot grid. The same palette is declared at
+  the top of `_CSS`.
+
+Rules:
+
+- Keep the palette in both files in sync; change them together.
+- Use the CSS variables in any new markup. Do not hardcode hex values.
+- `utils/theme.py` is presentation-only. Never import scoring, scraping, Gemini or
+  settings into it, and never let a theme change alter a model call. Its
+  `render_header()`/`render_footer()` chrome must not read app state.
+- The palette and font stacks are documented customization points (README →
+  Theme and palette), so keep the token names stable.
+- Fonts are system stacks with no network fetch. If you add a web font, document
+  the external dependency and keep a local fallback.
 
 ## Common tasks
 
@@ -107,6 +135,10 @@ No migration needed; just send the new key from `app.py`.
 the only files that know about Serper. Return the same dict shape:
 `Name`, `Type`, `Phone`, `Website`, `Address`, `Photo_URLs`, `Source`.
 
+**Retheme the app.** Edit the palette in both `.streamlit/config.toml` and
+`utils/theme.py`, restart Streamlit, and check the sidebar, tabs and data grid.
+The README documents every token; no scoring or Gemini code should change.
+
 ## Testing
 
 ```bash
@@ -115,9 +147,11 @@ ruff check .
 ```
 
 The suite covers phone normalisation, outreach links, niche completeness, ad-tag
-detection, HTML parsing, site enrichment, heuristic scoring, prompt construction
-and sheet payloads. Anything touching those needs a test. The Streamlit UI is
-verified by running the app and clicking through it; there is no browser harness.
+detection, HTML parsing, site enrichment, heuristic scoring, prompt construction,
+sheet payloads and every Gemini call/fallback (`tests/test_ai.py` stubs
+`google.genai`, so no key or network is needed). Anything touching those needs a
+test. `streamlit.testing.v1.AppTest` can boot the UI headlessly when you need to
+assert a control still exists; visual changes still want a click-through.
 
 ## Gotchas
 
@@ -131,6 +165,9 @@ verified by running the app and clicking through it; there is no browser harness
   scope: tests and the no-AI path must not require it.
 - The app never writes `.env`. If you add a settings field, update
   `.env.example` and `config/settings.py` together.
+- `.streamlit/config.toml` is read when the server starts; restart `streamlit
+  run` after theme edits. `utils/theme.py` is imported once and cached, so a CSS
+  change there also needs a restart — a browser refresh is not enough.
 
 ## Where to get help
 

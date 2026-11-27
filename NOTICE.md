@@ -18,6 +18,9 @@ sample records in this repository are synthetic and for demonstration only.
 
 ## Third-party assets
 
-- Inter is used under the SIL Open Font License 1.1, served by Google Fonts where referenced.
-- Sample photography, where used, comes from Unsplash under the Unsplash License.
-- All other dependencies keep their own licenses as declared in the package manifest.
+- No third-party fonts, icons or photography are bundled in this repository.
+  The interface uses system font stacks and first-party marks only.
+- The Bifro wordmark (where present in `assets/`) is a trademark of Bifro Tech
+  Inc.; the MIT License does not grant rights to it. See Trademarks above.
+- Dependencies keep their own licenses as declared in the package manifest; this
+  project does not relicense them.

@@ -18,6 +18,7 @@ from scrapers.web_search import scrape_web_articles  # noqa: E402
 from utils.outreach import build_outreach_link  # noqa: E402
 from utils.sheets import fetch_leads, sync_lead  # noqa: E402
 from utils.site import enrich_website  # noqa: E402
+from utils.theme import apply_theme, render_footer, render_header  # noqa: E402
 
 STATUS_OPTIONS = [
     "New",
@@ -30,6 +31,8 @@ STATUS_OPTIONS = [
 ]
 
 st.set_page_config(page_title="Local Lead Generator", layout="wide")
+apply_theme()
+render_header()
 
 
 # ─── Sidebar ─────────────────────────────────────────────────
@@ -57,7 +60,6 @@ with st.sidebar:
     if custom_term.strip():
         terms = terms + [custom_term.strip()]
 
-    st.markdown("---")
     st.header("Filters")
     require_ad_tech = st.checkbox(
         "Only businesses with ad tags",
@@ -71,7 +73,6 @@ with st.sidebar:
     )
     min_visual = st.slider("Minimum visual score", 1, 10, 6, disabled=not use_visual)
 
-    st.markdown("---")
     with st.expander("API keys", expanded=False):
         st.caption(
             "Read from `.env` by default. Values typed here stay in this session "
@@ -81,7 +82,6 @@ with st.sidebar:
         gemini_override = st.text_input("Gemini API key", type="password")
         sheets_override = st.text_input("Sheets web app URL", type="password")
 
-    st.markdown("---")
     st.caption("Scrape responsibly: check the source's terms and local outreach law.")
 
 
@@ -92,16 +92,6 @@ settings = get_settings(
         "sheets_webapp_url": sheets_override,
     }
 )
-
-status_placeholder = st.empty()
-if not settings.search_enabled:
-    status_placeholder.warning(
-        "No Serper API key configured. Add `SERPER_API_KEY` to `.env` or paste one in the sidebar."
-    )
-elif not settings.ai_enabled:
-    status_placeholder.info(
-        "Running without Gemini: visual scoring is off and leads use the deterministic score."
-    )
 
 
 def outreach_link(row) -> str:
@@ -146,23 +136,43 @@ st.caption(
     "simple CRM. Everything runs on your machine."
 )
 
+# Setup state sits under the intro: on a phone the page should open on the
+# product, not on a banner. `st.empty` keeps a single slot for later updates.
+status_placeholder = st.empty()
+if not settings.search_enabled:
+    status_placeholder.warning(
+        "No Serper API key configured. Add `SERPER_API_KEY` to `.env` or paste one in the sidebar."
+    )
+elif not settings.ai_enabled:
+    status_placeholder.info(
+        "Running without Gemini: visual scoring is off and leads use the deterministic score."
+    )
+
 search_tab, crm_tab = st.tabs(["Search", "CRM"])
 
 with search_tab:
-    if st.button("Run search", type="primary", use_container_width=True):
+    run_search = st.button("Run search", type="primary", use_container_width=True)
+    blocked = (
+        not settings.search_enabled
+        or not location.strip()
+        or not terms
+        or (source == "Web search" and not settings.ai_enabled)
+    )
+
+    # Validation reports the first problem and skips the run. It must not use
+    # `st.stop()`: that ends the script before the CRM tab and the footer are
+    # drawn, leaving the page half-built after a single bad click.
+    if run_search:
         if not settings.search_enabled:
             st.error("A Serper API key is required.")
-            st.stop()
-        if not location.strip():
+        elif not location.strip():
             st.error("Enter a location.")
-            st.stop()
-        if not terms:
+        elif not terms:
             st.error("Choose at least one search term.")
-            st.stop()
-        if source == "Web search" and not settings.ai_enabled:
+        elif source == "Web search" and not settings.ai_enabled:
             st.error("Web search needs a Gemini API key to read the pages.")
-            st.stop()
 
+    if run_search and not blocked:
         with st.spinner("Searching…"):
             try:
                 if source == "Google Maps":
@@ -310,9 +320,7 @@ with crm_tab:
     crm_rows = list(st.session_state["interactions"].values())
 
     if not crm_rows:
-        st.info(
-            "Nothing tracked yet. Run a search, set a status, and the lead appears here."
-        )
+        st.info("Nothing tracked yet. Run a search, set a status, and the lead appears here.")
     else:
         crm_frame = pd.DataFrame(crm_rows)
         for column in ("Notes", "Status", "Owner", "Lead Owner", "Phone", "Name"):
@@ -365,3 +373,5 @@ with crm_tab:
             "crm.csv",
             "text/csv",
         )
+
+render_footer()
